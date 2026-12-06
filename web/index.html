@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>PS5 Home</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232f6bff'/%3E%3Cpath d='M18 20h12v12H18zM34 20h12v12H34zM18 36h12v12H18zM34 36h12v12H34z' fill='white'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #0b0d12;
+  --panel: #151922;
+  --panel-2: #1d2230;
+  --line: #262c3b;
+  --text: #e9ecf2;
+  --muted: #8b93a7;
+  --accent: #2f6bff;
+  --star: #ffc531;
+  --ok: #35d07f;
+  --off: #59607a;
+  --radius: 18px;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f3f5f9;
+    --panel: #ffffff;
+    --panel-2: #eef1f6;
+    --line: #dde2ec;
+    --text: #141824;
+    --muted: #5e667a;
+    --off: #a3a9b8;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  padding: max(16px, env(safe-area-inset-top)) 16px 40px;
+  -webkit-tap-highlight-color: transparent;
+}
+main { max-width: 980px; margin: 0 auto; }
+header {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 22px;
+}
+.logo {
+  width: 40px; height: 40px; border-radius: 12px; flex: none;
+  background: var(--accent); display: grid; place-items: center;
+}
+.logo svg { width: 22px; height: 22px; }
+h1 { font-size: 20px; margin: 0; letter-spacing: .2px; }
+.sub { color: var(--muted); font-size: 13px; display: flex; align-items: center; gap: 6px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--off); display: inline-block; }
+.dot.ok { background: var(--ok); }
+.spacer { flex: 1; }
+button {
+  font: inherit; color: inherit; background: var(--panel-2); border: 1px solid var(--line);
+  border-radius: 12px; padding: 8px 12px; cursor: pointer;
+}
+button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+h2 {
+  font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted);
+  margin: 26px 2px 10px; font-weight: 600;
+}
+.grid {
+  display: grid; gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+}
+.tile {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 14px 8px 12px; border-radius: var(--radius); background: var(--panel);
+  border: 1px solid var(--line); color: inherit; text-decoration: none; min-width: 0;
+  transition: transform .12s ease, border-color .12s ease;
+}
+a.tile:hover { border-color: var(--accent); }
+a.tile:active { transform: scale(.97); }
+.tile.off { opacity: .5; }
+.icon {
+  width: 60px; height: 60px; border-radius: 16px; overflow: hidden; flex: none;
+  display: grid; place-items: center; font-weight: 700; font-size: 22px; color: #fff;
+  background: var(--panel-2);
+}
+.icon img { width: 100%; height: 100%; object-fit: cover; }
+.icon img.small { width: 60%; height: 60%; object-fit: contain; }
+.name {
+  font-size: 13.5px; font-weight: 600; text-align: center; max-width: 100%;
+  overflow: hidden; text-overflow: ellipsis; display: -webkit-box;
+  -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word;
+}
+.port { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.star { position: absolute; top: 8px; right: 9px; color: var(--star); font-size: 13px; }
+.edit-row { display: none; gap: 6px; }
+.editing .edit-row { display: flex; }
+.editing a.tile { pointer-events: none; }
+.editing .edit-row, .editing .name-input { pointer-events: auto; }
+.edit-row button { padding: 4px 8px; font-size: 13px; border-radius: 9px; }
+.name-input {
+  display: none; width: 100%; font: inherit; font-size: 13px; text-align: center;
+  background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
+  border-radius: 8px; padding: 4px;
+}
+.editing .name-input { display: block; }
+.editing .name { display: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 999px;
+  padding: 6px 12px; font-size: 13px; color: var(--muted); text-decoration: none;
+}
+.chip b { color: var(--text); font-weight: 600; }
+a.chip:hover { border-color: var(--accent); }
+.empty { color: var(--muted); padding: 30px 4px; text-align: center; }
+details summary { cursor: pointer; list-style: none; }
+details summary::-webkit-details-marker { display: none; }
+details summary h2::after { content: " ▸"; }
+details[open] summary h2::after { content: " ▾"; }
+.hint { color: var(--muted); font-size: 12.5px; margin: 6px 2px 0; }
+.phone {
+  display: flex; align-items: center; gap: 18px; padding: 16px; margin-bottom: 8px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+}
+.phone[hidden] { display: none; }
+.phone h2 { margin: 0 0 6px; }
+.qr { width: 132px; height: 132px; flex: none; background: #fff; border-radius: 10px; padding: 6px; }
+.qr svg { width: 100%; height: 100%; display: block; }
+.phone-url { font-size: 22px; font-weight: 700; word-break: break-all; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="logo"><svg viewBox="0 0 24 24" fill="#fff"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></svg></div>
+    <div>
+      <h1>PS5 Home</h1>
+      <div class="sub"><span class="dot" id="dot"></span><span id="status" data-i18n="status.looking">looking…</span></div>
+    </div>
+    <div class="spacer"></div>
+    <button id="edit" type="button" data-i18n="edit">Edit</button>
+  </header>
+
+  <section class="phone" id="phone" hidden>
+    <div class="qr" id="qr"></div>
+    <div>
+      <h2 data-i18n="phone.title">Open on your phone</h2>
+      <div class="phone-url" id="phone-url"></div>
+      <p class="hint" data-i18n="phone.hint">Scan the code, or type the address in a browser on the same network.</p>
+    </div>
+  </section>
+
+  <section id="fav-section" hidden>
+    <h2 data-i18n="section.favorites">Favorites</h2>
+    <div class="grid" id="favs"></div>
+  </section>
+
+  <section>
+    <h2 id="apps-title">Apps</h2>
+    <div class="grid" id="apps"></div>
+    <div class="empty" id="empty" data-i18n="empty" hidden>Nothing answering yet.</div>
+  </section>
+
+  <section id="svc-section" hidden>
+    <h2 data-i18n="section.services">Other services</h2>
+    <div class="chips" id="svcs"></div>
+  </section>
+
+  <details id="hidden-section" hidden>
+    <summary><h2 data-i18n="section.hidden">Hidden</h2></summary>
+    <div class="grid" id="hidden"></div>
+  </details>
+
+  <p class="hint" id="hint" data-i18n="edit.hint" hidden>★ pins to favorites, ‹ › moves, ⦸ hides. Type in the box to rename.</p>
+</main>
+
+<script src="/i18n.js"></script>
+<script>
+"use strict";
+
+// The browser's language (the phone's, the PC's or the console's), else the
+// same language of another region, else English; a string a translation
+// lacks comes in English.
+const LANG = (() => {
+  const all = window.I18N || {};
+  for (const want of navigator.languages || [navigator.language || "en"]) {
+    if (all[want]) return want;
+    const base = want.split("-")[0];
+    const near = Object.keys(all).find((code) => code === base || code.split("-")[0] === base);
+    if (near) return near;
+  }
+  return "en";
+})();
+function t(key, vars = {}) {
+  const all = window.I18N || {};
+  const text = (all[LANG] || {})[key] ?? (all.en || {})[key] ?? key;
+  return text.replace(/\{(\w+)\}/g, (_, name) => vars[name] ?? "");
+}
+document.documentElement.lang = LANG;
+for (const el of document.querySelectorAll("[data-i18n]")) el.textContent = t(el.dataset.i18n);
+const base = "";
+let services = [];
+let hostIp = "";
+let prefs = { fav: [], hidden: [], names: {}, seen: {} };
+let editing = false;
+
+const $ = (id) => document.getElementById(id);
+
+function host() {
+  return location.hostname || hostIp;
+}
+
+// "Login - AudioMuse-AI" -> "AudioMuse-AI": the parts of a title that only
+// say which screen it is are left out.
+const GENERIC = /^(log ?in|sign ?in|entrar|home|in[ií]cio|dashboard|painel|index|welcome|bem-vindo|web ?ui|main)$/i;
+// "Payload Manager v0.6.3 by PLK (3f881e8, …)" -> "Payload Manager": no
+// versions, authors or notes in brackets; of "PrefBar — Control Center", the
+// first part (the name).
+function cleanTitle(title) {
+  if (!title) return "";
+  const bare = title.replace(/\s*[([][^)\]]*[)\]]/g, "").replace(/\s+by\s+.*$/i, "")
+    .replace(/\s+v?\d+(\.\d+)+\S*/gi, "").trim();
+  const parts = bare.split(/\s+[|\-–—·:]\s+/).map((p) => p.trim()).filter(Boolean);
+  const kept = parts.filter((p) => !GENERIC.test(p));
+  return (kept.length ? kept : parts)[0] || title;
+}
+
+function nameOf(s) {
+  return prefs.names[s.port] || s.app_name || cleanTitle(s.title) || s.known || t("tile.port", { port: s.port });
+}
+
+// Opened from another device, a page that only listens inside the console
+// cannot be reached.
+const onConsole = ["localhost", "127.0.0.1"].includes(location.hostname);
+const reachable = (s) => s.lan !== false || onConsole;
+
+function iconUrl(s) {
+  if (!s.icon) return "";
+  return s.icon.startsWith("/") ? base + s.icon : s.icon;
+}
+
+function hue(text) {
+  let h = 0;
+  for (const c of text) h = (h * 31 + c.charCodeAt(0)) % 360;
+  return h;
+}
+
+function initials(name) {
+  const words = name.replace(/[^\p{L}\p{N} ]/gu, " ").trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return "?";
+  return (words.length > 1 ? words[0][0] + words[1][0] : words[0].slice(0, 2)).toUpperCase();
+}
+
+function linkOf(s) {
+  if (s.kind === "ftp") return "ftp://" + host() + ":" + s.port + "/";
+  return "http://" + host() + ":" + s.port + "/";
+}
+
+function savePrefs() {
+  fetch(base + "/api/prefs", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(prefs),
+  }).catch(() => {});
+}
+
+function remember(s) {
+  prefs.seen[s.port] = { name: nameOf(s), icon: s.icon && s.icon.startsWith("/icon/app/") ? s.icon : (s.icon ? "/icon/" + s.port : "") };
+}
+
+function iconEl(s, name) {
+  const box = document.createElement("div");
+  box.className = "icon";
+  const url = iconUrl(s);
+  const letters = () => {
+    box.textContent = initials(name);
+    box.style.background = `linear-gradient(135deg, hsl(${hue(name)} 65% 48%), hsl(${(hue(name) + 40) % 360} 70% 38%))`;
+  };
+  if (!url) { letters(); return box; }
+  const img = document.createElement("img");
+  img.alt = "";
+  img.loading = "lazy";
+  img.onload = () => { if (img.naturalWidth && img.naturalWidth < 48) img.className = "small"; };
+  img.onerror = () => { img.remove(); letters(); };
+  img.src = url;
+  box.appendChild(img);
+  return box;
+}
+
+function tile(s, { off = false } = {}) {
+  const name = nameOf(s);
+  const fav = prefs.fav.includes(s.port);
+  const el = document.createElement(off ? "div" : "a");
+  el.className = "tile" + (off ? " off" : "");
+  if (!off) { el.href = linkOf(s); el.target = "_blank"; el.rel = "noopener"; }
+  el.title = (s.title && s.title !== name ? s.title + " · " : "") + t("tile.port_lower", { port: s.port });
+  el.appendChild(iconEl(s, name));
+
+  const label = document.createElement("div");
+  label.className = "name";
+  label.textContent = name;
+  el.appendChild(label);
+
+  const input = document.createElement("input");
+  input.className = "name-input";
+  input.value = prefs.names[s.port] || "";
+  input.placeholder = s.app_name || cleanTitle(s.title) || s.known || t("tile.port", { port: s.port });
+  input.onchange = () => {
+    const v = input.value.trim();
+    if (v) prefs.names[s.port] = v; else delete prefs.names[s.port];
+    if (fav) remember(s);
+    savePrefs();
+    render();
+  };
+  el.appendChild(input);
+
+  const port = document.createElement("div");
+  port.className = "port";
+  port.textContent = off ? t("tile.off") : (":" + s.port);
+  el.appendChild(port);
+
+  if (fav && !editing) {
+    const star = document.createElement("span");
+    star.className = "star";
+    star.textContent = "★";
+    el.appendChild(star);
+  }
+
+  const row = document.createElement("div");
+  row.className = "edit-row";
+  const btn = (text, title, fn) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = text; b.title = title;
+    b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); fn(); savePrefs(); render(); };
+    row.appendChild(b);
+  };
+  btn(fav ? "★" : "☆", fav ? t("action.unpin") : t("action.pin"), () => {
+    if (fav) { prefs.fav = prefs.fav.filter((p) => p !== s.port); delete prefs.seen[s.port]; }
+    else { prefs.fav.push(s.port); prefs.hidden = prefs.hidden.filter((p) => p !== s.port); remember(s); }
+  });
+  if (fav) {
+    const move = (d) => {
+      const i = prefs.fav.indexOf(s.port), j = i + d;
+      if (j < 0 || j >= prefs.fav.length) return;
+      [prefs.fav[i], prefs.fav[j]] = [prefs.fav[j], prefs.fav[i]];
+    };
+    btn("‹", t("action.earlier"), () => move(-1));
+    btn("›", t("action.later"), () => move(1));
+  } else {
+    const hidden = prefs.hidden.includes(s.port);
+    btn(hidden ? "↺" : "⦸", hidden ? t("action.show") : t("action.hide"), () => {
+      prefs.hidden = hidden ? prefs.hidden.filter((p) => p !== s.port) : [...prefs.hidden, s.port];
+    });
+  }
+  el.appendChild(row);
+  return el;
+}
+
+function render() {
+  document.body.classList.toggle("editing", editing);
+  $("edit").classList.toggle("on", editing);
+  $("edit").textContent = editing ? t("edit.done") : t("edit");
+  $("hint").hidden = !editing;
+
+  const byPort = new Map(services.map((s) => [s.port, s]));
+  const web = services.filter((s) => s.kind === "http" && reachable(s));
+  const other = services.filter((s) => s.kind !== "http" || !reachable(s));
+
+  const favs = $("favs");
+  favs.replaceChildren();
+  for (const port of prefs.fav) {
+    const s = byPort.get(port);
+    if (s) favs.appendChild(tile(s));
+    else {
+      const seen = prefs.seen[port] || {};
+      favs.appendChild(tile({ port, kind: "http", icon: seen.icon || "", known: seen.name }, { off: true }));
+    }
+  }
+  $("fav-section").hidden = !prefs.fav.length;
+
+  const apps = $("apps");
+  apps.replaceChildren();
+  const hiddenGrid = $("hidden");
+  hiddenGrid.replaceChildren();
+  const rest = web.filter((s) => !prefs.fav.includes(s.port))
+    .sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
+  for (const s of rest) (prefs.hidden.includes(s.port) ? hiddenGrid : apps).appendChild(tile(s));
+  $("apps-title").textContent = prefs.fav.length ? t("section.more_apps") : t("section.apps");
+  $("empty").hidden = !!apps.children.length || !!prefs.fav.length;
+  $("hidden-section").hidden = !hiddenGrid.children.length;
+
+  const svcs = $("svcs");
+  svcs.replaceChildren();
+  for (const s of other) {
+    const el = document.createElement(s.kind === "ftp" ? "a" : "span");
+    el.className = "chip";
+    if (s.kind === "ftp") el.href = linkOf(s);
+    const label = prefs.names[s.port] || s.known || (s.kind === "ftp" ? "FTP" : cleanTitle(s.title));
+    if (label) {
+      const b = document.createElement("b");
+      b.textContent = label + " ";
+      el.appendChild(b);
+    }
+    el.appendChild(document.createTextNode(":" + s.port + (reachable(s) ? "" : " · " + t("tile.console_only"))));
+    svcs.appendChild(el);
+  }
+  $("svc-section").hidden = !other.length;
+}
+
+// On the TV (the tile opens the page on 127.0.0.1): the address to use on a
+// phone, and a QR code of it.
+let phoneUrl = "";
+function showPhoneCard() {
+  if (!onConsole || !hostIp) return;
+  const url = "http://" + hostIp + (location.port ? ":" + location.port : "") + "/";
+  if (url === phoneUrl) return;
+  phoneUrl = url;
+  $("phone-url").textContent = url;
+  $("phone").hidden = false;
+  const draw = () => {
+    const qr = qrcode(0, "M");
+    qr.addData(url);
+    qr.make();
+    $("qr").innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+  };
+  if (window.qrcode) return draw();
+  const script = document.createElement("script");
+  script.src = "/qrcode.js";
+  script.onload = draw;
+  document.head.appendChild(script);
+}
+
+async function refresh() {
+  try {
+    const r = await fetch(base + "/api/services", { cache: "no-store" });
+    const data = await r.json();
+    services = data.services || [];
+    hostIp = data.host_ip || hostIp;
+    showPhoneCard();
+    $("dot").classList.add("ok");
+    const pages = services.filter((s) => s.kind === "http" && reachable(s)).length;
+    $("status").textContent = t(pages === 1 ? "status.page" : "status.pages", { host: host(), count: pages });
+  } catch {
+    $("dot").classList.remove("ok");
+    $("status").textContent = t("status.offline");
+  }
+  if (!editing) render();
+}
+
+async function loadPrefs() {
+  try {
+    const r = await fetch(base + "/api/prefs", { cache: "no-store" });
+    const p = await r.json();
+    prefs = { fav: [], hidden: [], names: {}, seen: {}, ...p };
+  } catch {}
+}
+
+$("edit").onclick = () => { editing = !editing; render(); };
+
+(async () => {
+  await loadPrefs();
+  render();
+  await refresh();
+  setInterval(() => { if (!document.hidden) refresh(); }, 10000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+})();
+</script>
+</body>
+</html>
