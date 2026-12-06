@@ -18,6 +18,7 @@
 #include "launcher.h"
 #include "scan.h"
 #include "util.h"
+#include "version.h"
 
 #ifdef __PROSPERO__
 #define PROCESS_NAME "ps5-home.elf"
@@ -95,7 +96,7 @@ int main(void) {
   snprintf(log_path, sizeof(log_path), "%s/log.txt", data_dir);
   if (freopen(log_path, "a", stderr)) setvbuf(stderr, NULL, _IONBF, 0);
 #endif
-  fprintf(stderr, "--- ps5-home starting\n");
+  fprintf(stderr, "--- ps5-home " PS5HOME_VERSION " starting\n");
 #ifdef __PROSPERO__
   replace_other_copy();
   raise_rights();

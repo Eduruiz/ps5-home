@@ -10,7 +10,10 @@ WEB_HEADER := $(BUILD)/web_index.h $(BUILD)/web_i18n.h $(BUILD)/web_qrcode.h $(B
 ELF  := $(BUILD)/ps5-home.elf
 HOST := $(BUILD)/ps5-home-host
 
-.PHONY: all host clean deploy run-host
+VERSION := $(shell sed -n 's/.*PS5HOME_VERSION "\(.*\)"/\1/p' src/version.h)
+RELEASE := $(BUILD)/ps5-home-v$(VERSION).elf
+
+.PHONY: all host clean deploy run-host release
 
 all: $(ELF)
 
@@ -49,6 +52,10 @@ $(HOST): $(SRC) $(wildcard src/*.h) $(WEB_HEADER)
 
 run-host: $(HOST)
 	./$(HOST)
+
+release: $(ELF)
+	cp $(ELF) $(RELEASE)
+	@echo "$(RELEASE)"
 
 deploy: $(ELF)
 	python3 scripts/send_payload.py $(PS5_HOST) $(PS5_PORT) $(ELF)
