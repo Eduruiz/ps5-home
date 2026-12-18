@@ -4,8 +4,8 @@ One page that lists the web pages of what runs on a jailbroken PS5
 (payloads, homebrew), with their names and icons, so no port has to be
 remembered. Open it from a phone, a PC or the console itself.
 
-> **Beta (0.1.0).** Tested on one console only (firmware 13.20, Payload
-> Manager by itsPLK). Reports from other setups are welcome.
+> Tested on firmware 13.20 with Payload Manager by itsPLK. Reports from
+> other setups are welcome.
 
 <p>
   <img src="docs/screenshot-desktop-dark.png" alt="PS5 Home on a PC" width="640">
@@ -33,12 +33,12 @@ remembered. Open it from a phone, a PC or the console itself.
 
 ## Install
 
-Download `ps5-home-v0.1.0.elf` from the
-[releases](../../releases) and either:
+Download `ps5-home-vX.Y.Z.elf` from the
+[latest release](../../releases/latest) and either:
 
 - add it to **Payload Manager** (upload it, then launch it; add it to the
   autoload to have it at every boot), or
-- send it to the ELF loader: `nc <console-ip> 9021 < ps5-home-v0.1.0.elf`.
+- send it to the ELF loader: `nc <console-ip> 9021 < ps5-home-vX.Y.Z.elf`.
 
 Launching it again replaces the copy already running.
 
