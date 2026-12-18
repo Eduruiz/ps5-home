@@ -24,5 +24,7 @@
   "action.earlier": "earlier",
   "action.later": "later",
   "action.hide": "hide",
-  "action.show": "show"
+  "action.show": "show",
+  "tile.deleted": "The Media tab tile was deleted on the console.",
+  "tile.restore": "Put it back"
 }

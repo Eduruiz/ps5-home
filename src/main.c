@@ -74,8 +74,9 @@ static void raise_rights(void) {
 }
 #endif
 
-static void *install_tile(void *port) {
-  launcher_install((int)(intptr_t)port);
+static void *start_tile(void *arg) {
+  (void)arg;
+  launcher_start();
   return NULL;
 }
 
@@ -120,7 +121,8 @@ int main(void) {
   else notify("PS5 Home: http://%s:%d", ip, port);
   // Once the page listens, as PS5-Download-Manager does; in a thread of its
   // own so a system that does not answer leaves the page working
-  spawn_thread(install_tile, (void *)(intptr_t)port);
+  launcher_init(data_dir, port);
+  spawn_thread(start_tile, NULL);
 
   // Like ftpsrv: after rest mode or a network change, listen again.
   while (httpd_serve(srv) == HTTPD_LOST) {

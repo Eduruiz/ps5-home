@@ -127,6 +127,13 @@ details[open] summary h2::after { content: " ▾"; }
 .qr { width: 132px; height: 132px; flex: none; background: #fff; border-radius: 10px; padding: 6px; }
 .qr svg { width: 100%; height: 100%; display: block; }
 .phone-url { font-size: 22px; font-weight: 700; word-break: break-all; }
+.notice {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  padding: 14px 16px; margin-bottom: 8px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+}
+.notice[hidden] { display: none; }
+.notice p { margin: 0; flex: 1; min-width: 200px; }
 </style>
 </head>
 <body>
@@ -140,6 +147,11 @@ details[open] summary h2::after { content: " ▾"; }
     <div class="spacer"></div>
     <button id="edit" type="button" data-i18n="edit">Edit</button>
   </header>
+
+  <section class="notice" id="tile-notice" hidden>
+    <p class="hint" data-i18n="tile.deleted">The Media tab tile was deleted on the console.</p>
+    <button id="tile-restore" type="button" data-i18n="tile.restore">Put it back</button>
+  </section>
 
   <section class="phone" id="phone" hidden>
     <div class="qr" id="qr"></div>
@@ -456,6 +468,23 @@ async function loadPrefs() {
 }
 
 $("edit").onclick = () => { editing = !editing; render(); };
+
+// The Media tab tile, once deleted on the console, is put back from here
+async function checkTile() {
+  try {
+    const r = await fetch(base + "/api/tile", { cache: "no-store" });
+    $("tile-notice").hidden = !(await r.json()).deleted;
+  } catch {}
+}
+$("tile-restore").onclick = async (e) => {
+  e.target.disabled = true;
+  try {
+    const r = await fetch(base + "/api/tile/restore", { method: "POST" });
+    $("tile-notice").hidden = !(await r.json()).deleted;
+  } catch {}
+  e.target.disabled = false;
+};
+checkTile();
 
 (async () => {
   await loadPrefs();

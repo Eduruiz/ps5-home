@@ -10,6 +10,7 @@
 
 #include "cJSON.h"
 #include "httpd.h"
+#include "launcher.h"
 #include "scan.h"
 #include "util.h"
 #include "web_index.h"
@@ -91,6 +92,12 @@ static void save_prefs(request_t *r) {
   send_response(r->fd, 200, "application/json", "{\"ok\":true}", 11, NULL);
 }
 
+static void send_tile(int fd) {
+  cJSON *j = cJSON_CreateObject();
+  cJSON_AddBoolToObject(j, "deleted", launcher_deleted());
+  send_json(fd, j);
+}
+
 static void send_image(int fd, unsigned char *data, size_t len, const char *type) {
   if (!len) send_text(fd, 404, "no icon");
   else send_response(fd, 200, type, data, len, "max-age=300");
@@ -112,6 +119,11 @@ static void route(request_t *r) {
     send_prefs(r->fd);
   } else if (!strcmp(r->method, "POST") && !strcmp(r->path, "/api/prefs")) {
     save_prefs(r);
+  } else if (get && !strcmp(r->path, "/api/tile")) {
+    send_tile(r->fd);
+  } else if (!strcmp(r->method, "POST") && !strcmp(r->path, "/api/tile/restore")) {
+    launcher_restore();
+    send_response(r->fd, 200, "application/json", "{\"deleted\":false}", 17, NULL);
   } else if (get && !strncmp(r->path, "/icon/app/", 10)) {
     unsigned char *data;
     const char *type = NULL;

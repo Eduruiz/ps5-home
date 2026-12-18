@@ -24,5 +24,7 @@
   "action.earlier": "antes",
   "action.later": "depois",
   "action.hide": "ocultar",
-  "action.show": "mostrar"
+  "action.show": "mostrar",
+  "tile.deleted": "O ícone da aba Mídia foi apagado no console.",
+  "tile.restore": "Recolocar"
 }

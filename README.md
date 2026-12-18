@@ -23,7 +23,8 @@ remembered. Open it from a phone, a PC or the console itself.
   phone and PC sees the same list. Favorites that are off stay listed, with
   their last icon.
 - **A tile in the Media tab.** Opens the page in the console's browser, with
-  a QR code to open it on the phone.
+  a QR code to open it on the phone. Deleted from the home screen, it is not
+  put back at the next start; the page then offers to restore it.
 - **Port 80 when free**: the console's address alone opens it
   (`http://<console-ip>/`). Otherwise port 8000. The address is shown in a
   notification at start.
